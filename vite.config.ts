@@ -33,12 +33,7 @@ function loadContractsDb(): Record<string, any> {
 function saveContractsDb(data: Record<string, any>) {
   try {
     const file = getContractsDbPath();
-    const str = JSON.stringify(data, null, 2);
-    fs.writeFileSync(file, str, 'utf-8');
-    try {
-      const backupFile = getBackupContractsDbPath();
-      fs.writeFileSync(backupFile, str, 'utf-8');
-    } catch (e2) {}
+    fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf-8');
   } catch (e) {}
 }
 
@@ -97,8 +92,18 @@ const contractsApiPlugin = {
 
         if (method === 'POST' || method === 'PUT') {
           let body = '';
-          req.on('data', (chunk: any) => { body += chunk; });
+          let tooLarge = false;
+          req.on('data', (chunk: any) => {
+            body += chunk;
+            if (body.length > 10 * 1024 * 1024) {
+              tooLarge = true;
+              res.statusCode = 413;
+              res.end(JSON.stringify({ error: 'Payload too large' }));
+              req.destroy();
+            }
+          });
           req.on('end', () => {
+            if (tooLarge) return;
             try {
               const data = JSON.parse(body || '{}');
               data._updatedAt = Date.now();
@@ -254,17 +259,28 @@ const contractsApiPlugin = {
       // POST or PUT /api/contracts
       if (method === 'POST' || method === 'PUT') {
         let body = '';
-        req.on('data', (chunk: any) => { body += chunk; });
+        let tooLarge = false;
+        req.on('data', (chunk: any) => {
+          body += chunk;
+          if (body.length > 10 * 1024 * 1024) {
+            tooLarge = true;
+            res.statusCode = 413;
+            res.end(JSON.stringify({ error: 'Payload too large' }));
+            req.destroy();
+          }
+        });
         req.on('end', () => {
+          if (tooLarge) return;
           try {
             const data = JSON.parse(body || '{}');
             if (data && data.id) {
               const now = Date.now();
               data._updatedAt = now;
-              const cleanId = String(data.id).replace(/Đ/g, 'D').toUpperCase();
-              db[data.id] = data;
+              const rawId = String(data.id).trim();
+              const cleanId = rawId.replace(/Đ/g, 'D').toUpperCase();
+              if (rawId !== cleanId && db[rawId]) delete db[rawId];
               db[cleanId] = data;
-              if (deletedMap[data.id]) delete deletedMap[data.id];
+              if (deletedMap[rawId]) delete deletedMap[rawId];
               if (deletedMap[cleanId]) delete deletedMap[cleanId];
               saveDeletedIds(deletedMap);
               saveContractsDb(db);

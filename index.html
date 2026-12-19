@@ -60,6 +60,7 @@
   <link rel="apple-touch-icon" href="https://iili.io/nue4riJ.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#047857">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Tôm Càng Xanh">
@@ -155,16 +156,11 @@
     "react": "https://esm.sh/react@19.0.0",
     "react-dom": "https://esm.sh/react-dom@19.0.0",
     "react-dom/client": "https://esm.sh/react-dom@19.0.0/client",
-    "lucide-react": "https://esm.sh/lucide-react@0.462.0?external=react",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "path": "https://esm.sh/path@^0.12.7",
-    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2",
-    "vite": "https://esm.sh/vite@^7.3.1"
+    "lucide-react": "https://esm.sh/lucide-react@0.462.0?external=react"
   }
 }
 </script>
-  <script type="module" crossorigin src="/assets/index-v7.js?v=1796000000000_v31_sales_history_sync"></script>
+  <script type="module" crossorigin src="/assets/index-v7.js?v=1797685100000_v35_workers_compact_groups"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-tn0RQdqM.css">
 </head>
 <body>
@@ -173,8 +169,7 @@
     if ('caches' in window) {
       caches.keys().then((names) => {
         names.forEach((name) => {
-          if (name !== 'tom-cang-xanh-v31_sales_history_sync') {
-            console.log('Clearing obsolete cache:', name);
+          if (name !== 'tom-cang-xanh-v35_workers_compact_groups') {
             caches.delete(name);
           }
         });
@@ -183,12 +178,9 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=1796000000000_v31_sales_history_sync').then((reg) => {
-          console.log('PWA Service Worker registered:', reg.scope);
-          reg.update();
-        }).catch((err) => {
-          console.log('Service Worker registration skipped or failed:', err);
-        });
+        navigator.serviceWorker.register('/sw.js?v=1797685100000_v35_workers_compact_groups').then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
     // Track PWA install prompt
@@ -196,6 +188,10 @@
       e.preventDefault();
       window.deferredInstallPrompt = e;
       window.dispatchEvent(new CustomEvent('pwa-installable'));
+    });
+    window.addEventListener('appinstalled', () => {
+      window.deferredInstallPrompt = null;
+      window.dispatchEvent(new CustomEvent('pwa-installed'));
     });
   </script>
   <div id="root"></div>
